@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSO / RELO Team Board</title>
+  <style>
+    :root {
+      --panel: rgba(255,255,255,0.92);
+      --panel-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe4ee;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --good-bg: #dcfce7;
+      --good-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --late-bg: #fee2e2;
+      --late-text: #b91c1c;
+      --ship-bg: #dbeafe;
+      --ship-text: #1d4ed8;
+      --na-bg: #e2e8f0;
+      --na-text: #475569;
+      --dark: #0f172a;
+      --dark-2: #1e293b;
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #0146BE;
+      color: var(--text);
+    }
+
+    .app {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 16px;
+    }
+
+    .topbar, .card, .modal-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      line-height: 1.1;
+    }
+
+    .title-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    .btn {
+      min-height: 54px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: white;
+      padding: 0 18px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(15,23,42,0.08);
+    }
+
+    .btn-primary {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 6px 16px rgba(15,23,42,0.05);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .search {
+      flex: 0 0 260px;
+      min-height: 58px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0 16px;
+      font-size: 1.05rem;
+      background: white;
+    }
+
+    .next-action-bar {
+      flex: 1 1 360px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: white;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .next-action-label {
+      color: var(--muted);
+      margin-right: 10px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .next-action-value {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tabbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tab {
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--dark-2);
+      border-color: var(--dark-2);
+      color: white;
+    }
+
+    .sort {
+      min-height: 52px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 0 14px;
+      background: white;
+      min-width: 180px;
+    }
+
+    .project-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      overflow: hidden;
+      transition: transform 280ms ease, box-shadow 0.18s ease;
+      will-change: transform;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(15,23,42,0.1);
+    }
+
+    .card.is-late {
+      box-shadow:
+        0 0 0 3px rgba(255, 0, 0, 1),
+        0 0 30px rgba(201, 11, 11, 1),
+        0 20px rgba(122, 0, 0, 0);
+    }
+
+    .card.is-warn {
+      box-shadow:
+        0 0 0 3px rgba(248, 212, 8, 1),
+        0 0 30px rgba(167, 143, 8, 1),
+        0 20px rgba(145, 135, 0, 0);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      background: rgba(255,255,255,0.9);
+      cursor: pointer;
+    }
+
+    .card-summary-left {
+      flex: 0 0 160px;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-outline { background: white; border-color: var(--border); }
+    .good { background: var(--good-bg); color: var(--good-text); }
+    .warn { background: var(--warn-bg); color: var(--warn-text); }
+    .late { background: var(--late-bg); color: var(--late-text); }
+    .ship { background: var(--ship-bg); color: var(--ship-text); }
+    .na { background: var(--na-bg); color: var(--na-text); }
+
+    .store-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0 0 8px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card-summary-waves {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .summary-wave {
+      background: rgba(248,250,252,0.95);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 10px;
+    }
+
+    .summary-wave-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-wave-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .summary-dates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .date-box {
+      background: white;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .date-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .date-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .card-head-actions {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .card-body {
+      overflow: hidden;
+      max-height: 1000px;
+      opacity: 1;
+      transition: max-height 320ms ease, opacity 220ms ease, padding 320ms ease;
+      padding: 0 20px 20px;
+      background: var(--panel-soft);
+    }
+
+    /* removed */ .card.compact .card-body {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .card.compact .card-head-actions {
+      display: none;
+    }
+
+    .waves {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .wave {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .wave-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .wave-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .wave-dates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .wave-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-touch {
+      min-height: 72px;
+      font-size: 1.1rem;
+      border-radius: 20px;
+    }
+
+    .btn-touch.shipped {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+
+    .btn-touch.dropped {
+      background: #16a34a;
+      color: white;
+      border-color: #16a34a;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 54px 20px;
+      color: var(--muted);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-panel {
+      width: min(780px, 100%);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .modal-body {
+      padding: 22px 24px 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #475569;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      min-height: 56px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: white;
+      font-size: 1rem;
+    }
+
+    .hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 1200px) {
+      .card-head {
+        flex-direction: column;
+      }
+      .card-summary-left, .card-summary-waves {
+        width: 100%;
+      }
+      .card-head-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .stats, .waves, .wave-dates, .form-grid-2, .summary-dates, .card-summary-waves { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .stats, .waves, .wave-dates, .form-grid-2, .summary-dates, .card-summary-waves { grid-template-columns: 1fr; }
+      h1 { font-size: 1.7rem; }
+      .store-title { font-size: 1.45rem; }
+      .search, .next-action-bar { flex: 1 1 100%; }
+      .card-summary-left { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="topbar">
+      <div>
+        <h1>NSO / RELO Team Board</h1>
+        <div class="title-sub" id="currentDateText"></div>
+      </div>
+      <div class="button-row">
+        <button class="btn btn-primary" id="addStoreBtn">+ Add Store</button>
+      </div>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="filters topbar" style="padding:18px;">
+      <input class="search" id="searchInput" placeholder="Search" />
+      <div class="next-action-bar">
+        <span class="next-action-label">Next Action:</span>
+        <span class="next-action-value" id="nextActionValue">—</span>
+      </div>
+      <div class="filter-row">
+        <div class="tabbar" id="filterTabs"></div>
+        <select class="sort" id="sortSelect">
+          <option value="urgent">Most Urgent</option>
+          <option value="updated">Recently Updated</option>
+          <option value="store">Store #</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="project-list" id="projectList"></section>
+  </div>
+
+  <div class="modal" id="storeModal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modalTitle">Add Store</h2>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="storeNumber">Store #</label>
+            <input id="storeNumber" />
+          </div>
+          <div class="field">
+            <label for="storeType">Type</label>
+            <select id="storeType">
+              <option value="NSO">NSO</option>
+              <option value="RELO">RELO</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="wave1Drop">Wave 1 Drop Date</label>
+            <input id="wave1Drop" type="date" />
+            <div class="hint">Auto ship date: <span id="wave1ShipHint">—</span></div>
+          </div>
+          <div class="field">
+            <label for="wave2Drop">Wave 2 Drop Date</label>
+            <input id="wave2Drop" type="date" />
+            <div class="hint">Auto ship date: <span id="wave2ShipHint">—</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="storeNote">Note</label>
+          <input id="storeNote" maxlength="120" placeholder="Optional note" />
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn" id="cancelModalBtn">Cancel</button>
+          <button class="btn" id="deleteStoreBtn" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca;">Delete</button>
+          <button class="btn btn-primary" id="saveStoreBtn">Save Store</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nso_relo_touchscreen_html_v2';
+
+    const seedProjects = [
+      {
+        id: crypto.randomUUID(),
+        storeNumber: '1201',
+        type: 'NSO',
+        wave1Drop: '2026-04-15',
+        wave1Shipped: false,
+        wave1Dropped: false,
+        wave2Drop: '2026-04-29',
+        wave2Shipped: false,
+        wave2Dropped: false,
+        note: '',
+        compact: true,
+        updatedAt: new Date().toISOString()
+      },
+      {
+        id: crypto.randomUUID(),
+        storeNumber: '1234',
+        type: 'NSO',
+        wave1Drop: '2026-05-27',
+        wave1Shipped: false,
+        wave1Dropped: false,
+        wave2Drop: '2026-06-16',
+        wave2Shipped: false,
+        wave2Dropped: false,
+        note: '',
+        compact: false,
+        updatedAt: new Date().toISOString()
+      }
+    ];
+
+    let projects = loadProjects();
+    let filter = 'active';
+    let sort = 'urgent';
+    let editingId = null;
+
+    const tabs = [
+      ['all', 'All'],
+      ['active', 'Active'],
+      ['risk', 'Risk'],
+      ['late', 'Late'],
+      ['completed', 'Done']
+    ];
+
+    const statsEl = document.getElementById('stats');
+    const projectListEl = document.getElementById('projectList');
+    const filterTabsEl = document.getElementById('filterTabs');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const modal = document.getElementById('storeModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const storeNumber = document.getElementById('storeNumber');
+    const storeType = document.getElementById('storeType');
+    const wave1Drop = document.getElementById('wave1Drop');
+    const wave2Drop = document.getElementById('wave2Drop');
+    const storeNote = document.getElementById('storeNote');
+    const wave1ShipHint = document.getElementById('wave1ShipHint');
+    const wave2ShipHint = document.getElementById('wave2ShipHint');
+    const nextActionValue = document.getElementById('nextActionValue');
+    const currentDateText = document.getElementById('currentDateText');
+
+    document.getElementById('addStoreBtn').addEventListener('click', openNewModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    document.getElementById('saveStoreBtn').addEventListener('click', saveStore);
+    document.getElementById('deleteStoreBtn').addEventListener('click', deleteStore);
+    searchInput.addEventListener('input', render);
+    sortSelect.addEventListener('change', (e) => { sort = e.target.value; render(); });
+    wave1Drop.addEventListener('input', () => wave1ShipHint.textContent = formatDate(previousFriday(wave1Drop.value)));
+    wave2Drop.addEventListener('input', () => wave2ShipHint.textContent = formatDate(previousFriday(wave2Drop.value)));
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    function loadProjects() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : seedProjects;
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    }
+
+    function todayStart() {
+      const d = new Date();
+      d.setHours(0,0,0,0);
+      return d;
+    }
+
+    function toISO(date) {
+      const d = new Date(date);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0,10);
+    }
+
+    function previousFriday(dropDate) {
+      if (!dropDate) return '';
+      const d = new Date(dropDate + 'T12:00:00');
+      const day = d.getDay();
+      const diff = (day >= 5 ? day - 5 : day + 2);
+      d.setDate(d.getDate() - diff);
+      return toISO(d);
+    }
+
+    function previousMonday(dateValue) {
+      if (!dateValue) return '';
+      const d = new Date(dateValue + 'T12:00:00');
+      const day = d.getDay();
+      const diff = (day >= 1 ? day - 1 : 6);
+      d.setDate(d.getDate() - diff);
+      return toISO(d);
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const d = new Date(value + 'T12:00:00');
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function daysUntil(value) {
+      if (!value) return null;
+      const now = todayStart();
+      const target = new Date(value + 'T00:00:00');
+      return Math.round((target - now) / 86400000);
+    }
+
+    function waveState(dropDate, prepped, shipped) {
+      const shipDate = previousFriday(dropDate);
+      const delta = daysUntil(shipDate);
+
+      if (!dropDate) {
+        return { label: 'Not Set', className: 'na', priority: 0, daysUntilShip: 9999 };
+      }
+      if (delta !== null && delta < 0 && !shipped) {
+        return { label: 'Late to Ship', className: 'late', priority: 5, daysUntilShip: delta };
+      }
+      if (delta !== null && delta <= 2 && !shipped) {
+        return { label: 'Due Soon', className: 'warn', priority: 4, daysUntilShip: delta };
+      }
+      if (prepped && !shipped) {
+        return { label: 'Prepped', className: 'ship', priority: 3, daysUntilShip: delta };
+      }
+      if (shipped) {
+        return { label: 'Shipped', className: 'good', priority: 1, daysUntilShip: delta };
+      }
+
+      return { label: 'On Track', className: 'good', priority: 2, daysUntilShip: delta };
+    }
+
+    function overallState(project) {
+      const a = waveState(project.wave1Drop, project.wave1Shipped, project.wave1Dropped);
+      const b = waveState(project.wave2Drop, project.wave2Shipped, project.wave2Dropped);
+
+      if (a.priority > b.priority) return a;
+      if (b.priority > a.priority) return b;
+
+      return a.daysUntilShip <= b.daysUntilShip ? a : b;
+    }
+
+    function isCompleted(project) {
+      return project.wave1Dropped && (!project.wave2Drop || project.wave2Dropped);
+    }
+
+    function updateProject(id, updates) {
+      projects = projects.map(p => {
+        if (p.id !== id) return p;
+
+        const updated = { ...p, ...updates, updatedAt: new Date().toISOString() };
+        const nowComplete = updated.wave1Dropped && (!updated.wave2Drop || updated.wave2Dropped);
+
+        if (nowComplete && !updated.completedAt) {
+          updated.completedAt = new Date().toISOString();
+        }
+        if (!nowComplete) {
+          updated.completedAt = null;
+        }
+        return updated;
+      });
+
+      persist();
+      render();
+    }
+
+    function openNewModal() {
+      editingId = null;
+      modalTitle.textContent = 'Add Store';
+      storeNumber.value = '';
+      storeType.value = 'NSO';
+      wave1Drop.value = '';
+      wave2Drop.value = '';
+      storeNote.value = '';
+      wave1ShipHint.textContent = '—';
+      wave2ShipHint.textContent = '—';
+      modal.classList.add('open');
+      document.getElementById('deleteStoreBtn').style.display = 'none';
+    }
+
+    function openEditModal(project) {
+      editingId = project.id;
+      modalTitle.textContent = 'Edit Store';
+      storeNumber.value = project.storeNumber || '';
+      storeType.value = project.type || 'NSO';
+      wave1Drop.value = project.wave1Drop || '';
+      wave2Drop.value = project.wave2Drop || '';
+      storeNote.value = project.note || '';
+      wave1ShipHint.textContent = formatDate(previousFriday(project.wave1Drop));
+      wave2ShipHint.textContent = formatDate(previousFriday(project.wave2Drop));
+      modal.classList.add('open');
+      document.getElementById('deleteStoreBtn').style.display = 'inline-block';
+    }
+
+    function closeModal() { modal.classList.remove('open'); }
+
+    function deleteStore() {
+      if (!editingId) return;
+      projects = projects.filter(p => p.id !== editingId);
+      persist();
+      closeModal();
+      render();
+    }
+
+    function saveStore() {
+      const payload = {
+        storeNumber: storeNumber.value.trim(),
+        type: storeType.value,
+        wave1Drop: wave1Drop.value,
+        wave2Drop: wave2Drop.value,
+        note: storeNote.value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editingId) {
+        projects = projects.map(p => p.id === editingId ? { ...p, ...payload } : p);
+      } else {
+        projects.unshift({
+          id: crypto.randomUUID(),
+          ...payload,
+          wave1Shipped: false,
+          wave1Dropped: false,
+          wave2Shipped: false,
+          wave2Dropped: false,
+          compact: true
+        });
+      }
+
+      persist();
+      closeModal();
+      render();
+    }
+
+    function statCard(label, value) {
+      return `
+        <div class="stat">
+          <div class="stat-label">${label}</div>
+          <div class="stat-value">${value}</div>
+        </div>`;
+    }
+
+    function renderTabs() {
+      filterTabsEl.innerHTML = tabs.map(([value, label]) =>
+        `<button class="tab ${filter === value ? 'active' : ''}" data-filter="${value}">${label}</button>`
+      ).join('');
+      filterTabsEl.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filter = btn.dataset.filter;
+          render();
+        });
+      });
+    }
+
+    function getNextAction(projectsList) {
+      const actions = [];
+
+      projectsList.forEach(project => {
+        const wave1 = waveState(project.wave1Drop, project.wave1Shipped, project.wave1Dropped);
+        const wave2 = waveState(project.wave2Drop, project.wave2Shipped, project.wave2Dropped);
+
+        if (wave1.label !== 'Not Set') {
+          actions.push({
+            store: project.storeNumber,
+            wave: 'Wave 1',
+            state: wave1,
+            prepped: project.wave1Shipped,
+            shipped: project.wave1Dropped
+          });
+        }
+
+        if (wave2.label !== 'Not Set') {
+          actions.push({
+            store: project.storeNumber,
+            wave: 'Wave 2',
+            state: wave2,
+            prepped: project.wave2Shipped,
+            shipped: project.wave2Dropped
+          });
+        }
+      });
+
+      if (!actions.length) return '—';
+
+      actions.sort((a, b) => {
+        if (b.state.priority !== a.state.priority) {
+          return b.state.priority - a.state.priority;
+        }
+
+        if (a.state.daysUntilShip !== b.state.daysUntilShip) {
+          return a.state.daysUntilShip - b.state.daysUntilShip;
+        }
+
+        return `${a.store}`.localeCompare(`${b.store}`, undefined, {
+          numeric: true,
+          sensitivity: 'base'
+        });
+      });
+
+      const top = actions[0];
+
+      if (top.state.label === 'Late to Ship') {
+        return `Late - Ship ${top.wave} for Store ${top.store}`;
+      }
+
+      if (top.state.label === 'Due Soon') {
+        if (top.prepped && !top.shipped) {
+          return `Ship ${top.wave} for Store ${top.store}`;
+        }
+        if (!top.prepped) {
+          return `Prep ${top.wave} for Store ${top.store}`;
+        }
+      }
+
+      if (!top.prepped) return `Prep ${top.wave} for Store ${top.store}`;
+      if (!top.shipped) return `Ship ${top.wave} for Store ${top.store}`;
+
+      return `Monitor Store ${top.store}`;
+    }
+
+    function getFilteredProjects() {
+      const q = searchInput.value.trim().toLowerCase();
+      let list = [...projects];
+
+      if (q) {
+        list = list.filter(p => [p.storeNumber, p.type, p.note]
+          .filter(Boolean)
+          .some(v => String(v).toLowerCase().includes(q)));
+      }
+
+      if (filter !== 'all') {
+        list = list.filter(p => {
+          const overall = overallState(p).label;
+          if (filter === 'risk') return overall === 'Late to Ship' || overall === 'Due Soon';
+          if (filter === 'late') return overall === 'Late to Ship';
+          if (filter === 'active') return !isCompleted(p);
+          if (filter === 'completed') return isCompleted(p);
+          return true;
+        });
+      }
+
+      list.sort((a, b) => {
+        if (sort === 'urgent') {
+          const stateA = overallState(a);
+          const stateB = overallState(b);
+
+          if (stateB.priority !== stateA.priority) {
+            return stateB.priority - stateA.priority;
+          }
+
+          if (stateA.daysUntilShip !== stateB.daysUntilShip) {
+            return stateA.daysUntilShip - stateB.daysUntilShip;
+          }
+
+          return `${a.storeNumber}`.localeCompare(`${b.storeNumber}`, undefined, {
+            numeric: true,
+            sensitivity: 'base'
+          });
+        }
+        if (sort === 'updated') return new Date(b.updatedAt) - new Date(a.updatedAt);
+        if (sort === 'store') return `${a.storeNumber}`.localeCompare(`${b.storeNumber}`, undefined, { numeric: true, sensitivity: 'base' });
+        return 0;
+      });
+
+      return list;
+    }
+
+    function animateCardLayout(updateFn) {
+      const firstRects = new Map();
+
+      document.querySelectorAll('.card[data-id]').forEach(card => {
+        firstRects.set(card.dataset.id, card.getBoundingClientRect());
+      });
+
+      updateFn();
+
+      document.querySelectorAll('.card[data-id]').forEach(card => {
+        const first = firstRects.get(card.dataset.id);
+        if (!first) return;
+
+        const last = card.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+
+        if (dx || dy) {
+          card.style.transition = 'none';
+          card.style.transform = `translate(${dx}px, ${dy}px)`;
+          card.getBoundingClientRect();
+          card.style.transition = 'transform 280ms ease, box-shadow 0.18s ease';
+          card.style.transform = '';
+        }
+      });
+    }
+
+    function purgeCompletedProjects() {
+      const now = Date.now();
+      const deleteAfterMs = 30 * 24 * 60 * 60 * 1000;
+
+      projects = projects.filter(p => {
+        if (!p.completedAt) return true;
+        return (now - new Date(p.completedAt).getTime()) < deleteAfterMs;
+      });
+
+      persist();
+    }
+
+    function toggleCompact(id) {
+      projects = projects.map(p =>
+        p.id === id ? { ...p, compact: !p.compact, updatedAt: p.updatedAt } : p
+      );
+      persist();
+      render();
+    }
+
+    function setCurrentDateText() {
+      const now = new Date();
+      currentDateText.textContent = now.toLocaleDateString(undefined, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function summaryWaveTemplate(project, title, key) {
+      const dropDate = project[`${key}Drop`];
+      const state = waveState(project[`${key}Drop`], project[`${key}Shipped`], project[`${key}Dropped`]);
+      const shipDate = previousFriday(dropDate);
+      const prepDate = previousMonday(shipDate);
+
+      return `
+  <div class="summary-wave">
+    <div class="summary-wave-top">
+      <div class="summary-wave-title">${title}</div>
+      <span class="badge ${state.className}">${state.label}</span>
+    </div>
+
+    <div class="summary-dates">
+      <div class="date-box">
+        <div class="date-label">Prep Date</div>
+        <div class="date-value">${formatDate(prepDate)}</div>
+      </div>
+      <div class="date-box">
+        <div class="date-label">Ship Date</div>
+        <div class="date-value">${formatDate(shipDate)}</div>
+      </div>
+    </div>
+
+    <div class="wave-actions">
+      <button class="btn btn-touch ${project[`${key}Shipped`] ? 'shipped' : ''}" data-toggle-ship="${project.id}" data-wave="${key}">
+        ${project[`${key}Shipped`] ? 'Prepped' : 'Mark Prepped'}
+      </button>
+      <button class="btn btn-touch ${project[`${key}Dropped`] ? 'dropped' : ''}" data-toggle-drop="${project.id}" data-wave="${key}">
+        ${project[`${key}Dropped`] ? 'Shipped' : 'Mark Shipped'}
+      </button>
+    </div>
+  </div>`;
+    }
+
+    function renderContent() {
+      setCurrentDateText();
+      renderTabs();
+      sortSelect.value = sort;
+
+      const late = projects.filter(p => overallState(p).label === 'Late to Ship').length;
+      const dueSoon = projects.filter(p => overallState(p).label === 'Due Soon').length;
+      const active = projects.filter(p => !isCompleted(p)).length;
+      const completed = projects.filter(isCompleted).length;
+
+      statsEl.innerHTML = [
+        statCard('Active Projects', active),
+        statCard('Due Soon', dueSoon),
+        statCard('Late to Ship', late),
+        statCard('Completed', completed)
+      ].join('');
+
+      const list = getFilteredProjects();
+      nextActionValue.textContent = getNextAction(list);
+
+      if (!list.length) {
+        projectListEl.innerHTML = `<div class="card empty"><h3>No projects on screen</h3><p>Add a store to start tracking Wave 1 and Wave 2 dates.</p></div>`;
+        return;
+      }
+
+      projectListEl.innerHTML = list.map(project => {
+        const overall = overallState(project);
+        const w1 = waveState(project.wave1Drop, project.wave1Shipped, project.wave1Dropped);
+        const w2 = waveState(project.wave2Drop, project.wave2Shipped, project.wave2Dropped);
+        const cardClass = overall.className === 'late' ? 'is-late' : overall.className === 'warn' ? 'is-warn' : '';
+
+        return `
+          <article class="card ${cardClass} " data-id="${project.id}">
+            <div class="card-head" >
+              <div class="card-summary-left">
+                <div class="badges">
+                  <span class="badge badge-outline">${escapeHtml(project.type || 'NSO')}</span>
+                  <span class="badge ${overall.className}">${overall.label}</span>
+                </div>
+                <div class="store-title">Store ${escapeHtml(project.storeNumber || '—')}</div>
+                <div class="meta">Updated: ${new Date(project.updatedAt).toLocaleString()}</div>
+              </div>
+
+              <div class="card-summary-waves">
+                ${summaryWaveTemplate(project, 'Wave 1', 'wave1')}
+                ${summaryWaveTemplate(project, 'Wave 2', 'wave2')}
+              </div>
+
+              <div class="card-head-actions">
+                <button class="btn" data-edit="${project.id}" onclick="event.stopPropagation()">Edit</button>
+              </div>
+            </div>
+
+            <!-- removed expanded body -->
+<div class="card-body" style="display:none;">
+              <div class="waves">
+                ${waveTemplate(project, 'Wave 1', 'wave1', w1)}
+                ${waveTemplate(project, 'Wave 2', 'wave2', w2)}
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      bindProjectActions();
+    }
+
+    function render() {
+      purgeCompletedProjects();
+      animateCardLayout(renderContent);
+    }
+
+    function waveTemplate(project, title, key, state) {
+      const dropDate = project[`${key}Drop`];
+      const shipped = project[`${key}Shipped`];
+      const dropped = project[`${key}Dropped`];
+      const shipDate = previousFriday(dropDate);
+      const prepDate = previousMonday(shipDate);
+
+      return `
+        <section class="wave">
+          <div class="wave-head">
+            <h3 class="wave-title">${title}</h3>
+            <span class="badge ${state.className}">${state.label}</span>
+          </div>
+          <div class="wave-dates">
+            <div class="date-box">
+              <div class="date-label">Prep Date</div>
+              <div class="date-value">${formatDate(prepDate)}</div>
+            </div>
+            <div class="date-box">
+              <div class="date-label">Ship Date</div>
+              <div class="date-value">${formatDate(shipDate)}</div>
+            </div>
+          </div>
+          <div class="wave-actions">
+            <button class="btn btn-touch ${shipped ? 'shipped' : ''}" data-toggle-ship="${project.id}" data-wave="${key}">${shipped ? 'Prepped' : 'Mark Prepped'}</button>
+            <button class="btn btn-touch ${dropped ? 'dropped' : ''}" data-toggle-drop="${project.id}" data-wave="${key}">${dropped ? 'Shipped' : 'Mark Shipped'}</button>
+          </div>
+        </section>`;
+    }
+
+    function bindProjectActions() {
+      document.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const project = projects.find(p => p.id === btn.dataset.edit);
+          if (project) openEditModal(project);
+        });
+      });
+
+      document.querySelectorAll('[data-toggle-ship]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleShip;
+          const wave = btn.dataset.wave;
+          const project = projects.find(p => p.id === id);
+          updateProject(id, { [`${wave}Shipped`]: !project[`${wave}Shipped`] });
+        });
+      });
+
+      document.querySelectorAll('[data-toggle-drop]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleDrop;
+          const wave = btn.dataset.wave;
+          const project = projects.find(p => p.id === id);
+          const alreadyDropped = project[`${wave}Dropped`];
+          updateProject(id, {
+            [`${wave}Dropped`]: !alreadyDropped,
+            [`${wave}Shipped`]: alreadyDropped ? project[`${wave}Shipped`] : true
+          });
+        });
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    render();
+  </script>
+</body>
+</html>
