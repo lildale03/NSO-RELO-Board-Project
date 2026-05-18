@@ -798,14 +798,14 @@
         "input",
         () =>
           (wave1ShipHint.textContent = formatDate(
-            previousFriday(wave1Drop.value),
+            previousThursday(wave1Drop.value),
           )),
       );
       wave2Drop.addEventListener(
         "input",
         () =>
           (wave2ShipHint.textContent = formatDate(
-            previousFriday(wave2Drop.value),
+            previousThursday(wave2Drop.value),
           )),
       );
       modal.addEventListener("click", (e) => {
@@ -833,21 +833,17 @@
         return d.toISOString().slice(0, 10);
       }
 
-      function previousFriday(dropDate) {
+      function previousThursday(dropDate) {
         if (!dropDate) return "";
 
         const d = new Date(dropDate + "T12:00:00");
         const day = d.getDay();
 
-        // If drop date is Tuesday, ship the previous Thursday
-        if (day === 2) {
-          d.setDate(d.getDate() - 5);
-          return toISO(d);
-        }
+        // Thursday = 4
+        const diff = day >= 4 ? day - 4 : day + 3;
 
-        // Otherwise, ship the previous Friday
-        const diff = day >= 5 ? day - 5 : day + 2;
         d.setDate(d.getDate() - diff);
+
         return toISO(d);
       }
 
@@ -878,7 +874,7 @@
       }
 
       function waveState(dropDate, prepped, shipped) {
-        const shipDate = previousFriday(dropDate);
+        const shipDate = previousThursday(dropDate);
         const delta = daysUntil(shipDate);
 
         if (!dropDate) {
@@ -1003,10 +999,10 @@
         wave2Drop.value = project.wave2Drop || "";
         storeNote.value = project.note || "";
         wave1ShipHint.textContent = formatDate(
-          previousFriday(project.wave1Drop),
+          previousThursday(project.wave1Drop),
         );
         wave2ShipHint.textContent = formatDate(
-          previousFriday(project.wave2Drop),
+          previousThursday(project.wave2Drop),
         );
         modal.classList.add("open");
         document.getElementById("deleteStoreBtn").style.display =
@@ -1280,7 +1276,7 @@
           project[`${key}Shipped`],
           project[`${key}Dropped`],
         );
-        const shipDate = previousFriday(dropDate);
+        const shipDate = previousThursday(dropDate);
         const prepDate = previousMonday(shipDate);
 
         return `
@@ -1415,7 +1411,7 @@
         const dropDate = project[`${key}Drop`];
         const shipped = project[`${key}Shipped`];
         const dropped = project[`${key}Dropped`];
-        const shipDate = previousFriday(dropDate);
+        const shipDate = previousThursday(dropDate);
         const prepDate = previousMonday(shipDate);
 
         return `
